@@ -21,10 +21,10 @@
   {% endfor %}
 </div>
 <div class="card"><h2>Historique</h2>
-  <div class="table-responsive"><table class="table table-hover align-middle">
+  <div class="table-responsive"><table class="table table-hover table-stack align-middle">
     <thead><tr><th>Date</th><th>Étudiant</th><th>Recommandées</th><th></th></tr></thead><tbody>
-    {% for a in history %}<tr><td>{{ a.date.replace('T',' ') }}</td><td>{{ a.student.full_name }}</td><td>{{ badges(a.results.classical.recommended, specs) }}</td>
-      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('results', analysis_id=a.id) }}">Voir</a></td></tr>
+    {% for a in history %}<tr><td data-label="Date" class="text-nowrap">{{ a.date.replace('T',' ') }}</td><td data-label="Étudiant">{{ a.student.full_name }} <span class="sid">{{ a.student.id }}</span></td><td data-label="Recommandées">{{ badges(a.results.classical.recommended, specs) }}</td>
+      <td class="row-action"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('results', analysis_id=a.id) }}">Voir</a></td></tr>
     {% else %}<tr><td colspan="4" class="text-muted text-center py-3">Aucune analyse.</td></tr>{% endfor %}
   </tbody></table></div>
 </div>

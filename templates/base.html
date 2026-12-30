@@ -3,10 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% set v = '2' %}{# à augmenter quand un fichier de static/ change #}
+  {% set site = (request.headers.get('X-Forwarded-Proto', request.scheme).split(',')[0]) ~ '://' ~ request.host %}
+  {% set description = "Compare la logique classique, les défauts et la logique floue pour orienter un étudiant vers l'IA, le Génie Logiciel ou la Cybersécurité." %}
   <title>{% block title %}Orientation{% endblock %} · Orientation Universitaire</title>
+  <meta name="description" content="{{ description }}">
+  <meta name="theme-color" content="#0b1f3f">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Orientation Universitaire">
+  <meta property="og:title" content="{{ self.title() }} · Orientation Universitaire">
+  <meta property="og:description" content="{{ description }}">
+  <meta property="og:url" content="{{ site ~ request.path }}">
+  <meta property="og:image" content="{{ site ~ url_for('static', filename='img/apercu.png', v=v) }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg', v=v) }}">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/inter.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons.min.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=v) }}">
 </head>
 <body>
 {% macro nav(endpoint, icon, text) %}
@@ -16,7 +33,7 @@
 <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="menu">
   <div class="brand">
     <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
-    <div>Orientation<small>Université 8 Mai 1945 Guelma</small></div>
+    <div class="brand-text">Orientation<small>Université 8 Mai 1945</small><small>Guelma</small></div>
     <button type="button" class="btn-close btn-close-white d-lg-none ms-auto" data-bs-dismiss="offcanvas" data-bs-target="#menu" aria-label="Fermer"></button>
   </div>
   <nav>
@@ -30,12 +47,12 @@
 </aside>
 <main>
   <header class="topbar">
-    <button class="btn btn-light d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-label="Menu"><i class="bi bi-list"></i></button>
-    <div>
+    <button class="btn btn-light menu-btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-label="Menu"><i class="bi bi-list"></i></button>
+    <div class="topbar-title">
       <h1>{{ self.title() }}</h1>
       <p>{% block subtitle %}{% endblock %}</p>
     </div>
-    <div class="ms-auto">{% block actions %}{% endblock %}</div>
+    <div class="topbar-actions">{% block actions %}{% endblock %}</div>
   </header>
   {% for category, message in get_flashed_messages(with_categories=true) %}
     <div class="alert alert-{{ category }} alert-dismissible fade show">{{ message }}
@@ -46,6 +63,6 @@
 </main>
 <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
-<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js', v=v) }}"></script>
 </body>
 </html>

@@ -18,13 +18,13 @@
   <div class="col-lg-6"><div class="card h-100"><h2>Compétences et intérêts (/20)</h2>{{ canvas(radar, 380) }}</div></div>
 </div>
 <div class="card"><h2>Historique des analyses</h2>
-  <div class="table-responsive"><table class="table align-middle">
+  <div class="table-responsive"><table class="table table-stack align-middle">
     <thead><tr><th>Date</th><th>Accessibles</th><th>Recommandées</th><th>État</th><th></th></tr></thead><tbody>
     {% for a in history %}
-    <tr><td>{{ a.date.replace('T',' ') }}</td><td>{{ badges(a.results.classical.accessible, specs) }}</td>
-      <td>{{ badges(a.results.classical.recommended, specs) }}</td>
-      <td>{{ 'À jour' if a.student == student else 'Profil modifié depuis' }}</td>
-      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('results', analysis_id=a.id) }}">Voir</a></td></tr>
+    <tr><td data-label="Date" class="text-nowrap">{{ a.date.replace('T',' ') }}</td><td data-label="Accessibles">{{ badges(a.results.classical.accessible, specs) }}</td>
+      <td data-label="Recommandées">{{ badges(a.results.classical.recommended, specs) }}</td>
+      <td data-label="État">{{ 'À jour' if a.student == student else 'Profil modifié depuis' }}</td>
+      <td class="row-action"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('results', analysis_id=a.id) }}">Voir</a></td></tr>
     {% else %}<tr><td colspan="5" class="text-muted text-center py-3">Aucune analyse.</td></tr>{% endfor %}
   </tbody></table></div>
 </div>

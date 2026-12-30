@@ -42,6 +42,7 @@ Python, Flask, HTML5/CSS3/JavaScript, Bootstrap 5, Chart.js, fichiers JSON (aucu
 | `logic/engine.py` | Lance les trois moteurs |
 | `logic/storage.py` | Validation et persistance JSON |
 | `logic/common.py` | Comparaisons et formatage |
+| `wording.py` | Singulier et pluriel à l'affichage |
 | `data/rules.json` | **Base de connaissances** (séparée des moteurs) |
 | `data/students.json` | 15 profils |
 | `data/analyses.json` | Historique des analyses |

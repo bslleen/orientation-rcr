@@ -9,6 +9,7 @@ from logic import classical_logic, default_reasoning, fuzzy_logic
 from logic.common import SYMBOLS, condition_text, grade, number
 from logic.engine import run_analysis
 from logic.storage import Storage, StorageError, validate_student
+from wording import accord, plural
 
 
 def chart(kind, labels, datasets, **options):
@@ -19,7 +20,9 @@ def create_app(data_dir=None):
     app = Flask(__name__)
     app.config["SECRET_KEY"] = secrets.token_hex(32)
     storage = Storage(data_dir or Path(__file__).parent / "data")
-    app.jinja_env.filters.update(grade=grade, num=number)
+    app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 86400
+    app.jinja_env.filters.update(grade=grade, num=number, accord=accord)
+    app.jinja_env.globals.update(plural=plural)
 
     # ---------- Sécurité et contexte ----------
     @app.before_request
@@ -181,7 +184,8 @@ def create_app(data_dir=None):
         everyone = storage.students()
         for student in everyone:
             storage.add_analysis(student, run_analysis(student, kb))
-        flash(f"{len(everyone)} analyses exécutées et enregistrées.", "success")
+        count = len(everyone)
+        flash(f"{count} {plural(count, 'analyse exécutée et enregistrée', 'analyses exécutées et enregistrées')}.", "success")
         return redirect(url_for("dashboard"))
 
     @app.route("/results/<analysis_id>")

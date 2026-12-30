@@ -7,13 +7,13 @@
 
 <div class="row g-3 mb-3">
   {% for code, s in specs.items() %}{% set c = r.classical.specializations[code] %}{% set f = r.fuzzy.specializations[code] %}
-  <div class="col-lg-4"><div class="card verdict h-100" style="--c:{{ s.color }}">
+  <div class="col-xl-4"><div class="card verdict h-100" style="--c:{{ s.color }}">
     <h2>{{ s.name }}</h2>
     <dl>
-      <dt>Accessible</dt><dd>{{ yesno(c.accessible) }}</dd>
-      <dt>Recommandée</dt><dd>{{ yesno(c.recommended) }}</dd>
-      <dt>Par défaut</dt><dd>{{ r.default.specializations[code].status }}</dd>
-      <dt>Score flou</dt><dd class="score">{{ f.score|grade if f.score is not none else 'non calculable' }}</dd>
+      <div><dt>Accessible</dt><dd>{{ yesno(c.accessible) }}</dd></div>
+      <div><dt>Recommandée</dt><dd>{{ yesno(c.recommended) }}</dd></div>
+      <div><dt>Par défaut</dt><dd>{{ r.default.specializations[code].status }}</dd></div>
+      <div><dt>Score flou</dt><dd class="score">{{ f.score|grade if f.score is not none else 'non calculable' }}</dd></div>
     </dl>
   </div></div>
   {% endfor %}
@@ -28,14 +28,14 @@
 <div class="tab-content">
 <!-- EXPLICATIONS -->
 <section class="tab-pane {{ 'show active' if not simulation }}" id="explain">
-  <div class="card mb-3 summary"><h2>Synthèse</h2>{% for line in r.summary %}<p>{{ line }}</p>{% endfor %}</div>
+  <div class="card mb-3 summary"><h2>Synthèse</h2>{% for line in r.summary %}<p>{{ line|accord }}</p>{% endfor %}</div>
   {% for code, s in specs.items() %}{% set e = r.explanations[code] %}
   <div class="card mb-3 verdict" style="--c:{{ s.color }}"><div class="row g-4">
-    <div class="col-lg-7"><p class="fw-semibold">{{ e.head }}</p>
-      <ul>{% for line in e.facts %}<li>{{ line }}</li>{% endfor %}</ul>
-      <ul>{% for line in e.reasons %}<li>{{ line }}</li>{% endfor %}</ul>
-      <p class="fw-semibold mb-0">{{ e.conclusion }}</p></div>
-    <div class="col-lg-5"><h3>Écart de chaque critère avec son seuil</h3>{{ canvas(margin_charts[code], 230) }}</div>
+    <div class="col-xl-7"><p class="fw-semibold">{{ e.head|accord }}</p>
+      <ul>{% for line in e.facts %}<li>{{ line|accord }}</li>{% endfor %}</ul>
+      <ul>{% for line in e.reasons %}<li>{{ line|accord }}</li>{% endfor %}</ul>
+      <p class="fw-semibold mb-0">{{ e.conclusion|accord }}</p></div>
+    <div class="col-xl-5"><h3>Écart de chaque critère avec son seuil</h3>{{ canvas(margin_charts[code], 230) }}</div>
   </div></div>
   {% endfor %}
 </section>
@@ -55,10 +55,10 @@
     {% else %}<p class="text-muted mb-0">Aucune règle activée.</p>{% endfor %}
   </div>
   <div class="card"><h2>Conditions manquantes</h2>
-    <div class="table-responsive"><table class="table"><thead><tr><th>Spécialité</th><th>Objectif</th><th>Condition</th><th>Valeur</th><th>Manque</th><th>Règle</th></tr></thead><tbody>
+    <div class="table-responsive"><table class="table table-stack"><thead><tr><th>Spécialité</th><th>Objectif</th><th>Condition</th><th>Valeur</th><th>Manque</th><th>Règle</th></tr></thead><tbody>
     {% for code, s in specs.items() %}{% set c = r.classical.specializations[code] %}
       {% for goal, items in [('Accès', c.missing_access), ('Recommandation', c.missing_recommendation if c.accessible else [])] %}
-        {% for m in items %}<tr><td>{{ s.name }}</td><td>{{ goal }}</td><td>{{ m.text }}</td><td>{{ m.actual|grade }}</td><td>{{ m.gap|num }}</td><td>{{ m.rule }}</td></tr>{% endfor %}
+        {% for m in items %}<tr><td>{{ s.name }}</td><td data-label="Objectif">{{ goal }}</td><td data-label="Condition">{{ m.text }}</td><td data-label="Valeur">{{ m.actual|grade }}</td><td data-label="Manque">{{ m.gap|num }}</td><td data-label="Règle">{{ m.rule }}</td></tr>{% endfor %}
       {% endfor %}
     {% endfor %}
     </tbody></table></div>
@@ -79,35 +79,35 @@
         <div class="exception"><b><i class="bi bi-exclamation-triangle"></i> Exception détectée {{ e.id }} : {{ e.name }}</b>
           <div>{{ e.facts|join(' ; ') }}</div><div>Motif du rejet : {{ e.reason }}.</div></div>
       {% endfor %}
-      {% if p.unverified %}<div class="text-muted small">Non vérifiable(s) faute d'information : {{ p.unverified|join(', ') }} (le défaut reste cohérent).</div>{% endif %}
+      {% if p.unverified %}<div class="text-muted small">{{ plural(p.unverified|length, 'Non vérifiable', 'Non vérifiables') }} faute d'information : {{ p.unverified|join(', ') }} (le défaut reste cohérent).</div>{% endif %}
       <div class="mt-2"><b>Conclusion finale :</b> {{ 'REJETÉE après révision' if p.status == 'rejetée' else 'RETENUE (aucune exception prouvée)' }}</div>
     </div>
     {% else %}<p class="text-muted mb-0">Aucun défaut n'a son prérequis satisfait.</p>{% endfor %}
   </div>
   <div class="card mb-3"><h2>Classique, provisoire, révisé</h2>
-    <div class="table-responsive"><table class="table"><thead><tr><th>Spécialité</th><th>Conclusion classique</th><th>Provisoire (défaut)</th><th>Après révision</th></tr></thead><tbody>
+    <div class="table-responsive"><table class="table table-stack"><thead><tr><th>Spécialité</th><th>Conclusion classique</th><th>Provisoire (défaut)</th><th>Après révision</th></tr></thead><tbody>
     {% for code, s in specs.items() %}{% set d = r.default.specializations[code] %}
-    <tr><td>{{ s.name }}</td><td>{{ 'Accessible' if code in r.classical.accessible else 'Non dérivable' }}</td>
-      <td>{{ 'Candidat (' ~ (d.kept + d.rejected)|sort|join(', ') ~ ')' if d.provisional else '—' }}</td><td>{{ d.status }}</td></tr>
+    <tr><td>{{ s.name }}</td><td data-label="Classique">{{ 'Accessible' if code in r.classical.accessible else 'Non dérivable' }}</td>
+      <td data-label="Provisoire">{{ 'Candidat (' ~ (d.kept + d.rejected)|sort|join(', ') ~ ')' if d.provisional else '—' }}</td><td data-label="Après révision">{{ d.status }}</td></tr>
     {% endfor %}
     </tbody></table></div>
   </div>
-  <div class="card"><h2>Ajouter une information et réviser (simulation non enregistrée)</h2>
+  <div class="card" id="simulation"><h2>Ajouter une information et réviser (simulation non enregistrée)</h2>
     <p class="text-muted">Modifiez une valeur, ou renseignez une valeur inconnue : une conclusion précédemment retenue peut être retirée.</p>
-    <form class="row g-2">
-      <div class="col-md-6"><select class="form-select" name="sim_var">{% for key, meta in kb.attributes.items() %}
+    <form class="row g-2" action="#simulation">
+      <div class="col-md-6"><select class="form-select" name="sim_var" aria-label="Critère">{% for key, meta in kb.attributes.items() %}
         <option value="{{ key }}" {{ 'selected' if key == sim_var }}>{{ meta.label }} (actuel : {{ student[key]|grade }})</option>{% endfor %}</select></div>
-      <div class="col-md-3"><div class="input-group"><input class="form-control" name="sim_value" value="{{ sim_value }}" required placeholder="nouvelle valeur"><span class="input-group-text">/20</span></div></div>
+      <div class="col-md-3"><div class="input-group"><input class="form-control" name="sim_value" aria-label="Nouvelle valeur" value="{{ sim_value }}" required placeholder="nouvelle valeur"><span class="input-group-text">/20</span></div></div>
       <div class="col-md-3"><button class="btn btn-primary w-100">Réviser</button></div>
     </form>
     {% if simulation %}
       {% if simulation.error %}<div class="alert alert-danger mt-3 mb-0">{{ simulation.error }}</div>
       {% else %}
       <p class="mt-3 mb-2">Nouvelle information : <b>{{ simulation.label }}</b> passe de {{ simulation.old|grade }} à {{ simulation.value|grade }}.</p>
-      <table class="table"><thead><tr><th>Spécialité</th><th>Avant</th><th>Après</th><th>Exceptions prouvées</th></tr></thead><tbody>
-      {% for code, s in specs.items() %}<tr><td>{{ s.name }}</td><td>{{ r.default.specializations[code].status }}</td>
-        <td><b>{{ simulation.after.specializations[code].status }}</b></td>
-        <td>{% for e in simulation.after.exceptions if e.spec == code %}{{ e.id }} ({{ e.default }}){{ ', ' if not loop.last }}{% else %}—{% endfor %}</td></tr>{% endfor %}
+      <table class="table table-stack"><thead><tr><th>Spécialité</th><th>Avant</th><th>Après</th><th>Exceptions prouvées</th></tr></thead><tbody>
+      {% for code, s in specs.items() %}<tr><td>{{ s.name }}</td><td data-label="Avant">{{ r.default.specializations[code].status }}</td>
+        <td data-label="Après"><b>{{ simulation.after.specializations[code].status }}</b></td>
+        <td data-label="Exceptions">{% for e in simulation.after.exceptions if e.spec == code %}{{ e.id }} ({{ e.default }}){{ ', ' if not loop.last }}{% else %}—{% endfor %}</td></tr>{% endfor %}
       </tbody></table>
       {% endif %}
     {% endif %}
@@ -124,20 +124,20 @@
   </div>
   {% for code, s in specs.items() %}{% set f = r.fuzzy.specializations[code] %}
   <div class="card mb-3 verdict" style="--c:{{ s.color }}"><h2>{{ s.name }}</h2>
-    {% if f.score is none %}<p class="mb-0">Score non calculable : {{ f.unknown|join(', ') }} non renseigné.</p>
+    {% if f.score is none %}<p class="mb-0">Score non calculable : {{ plural(f.unknown|length, 'valeur non renseignée', 'valeurs non renseignées') }} ({{ f.unknown|join(', ') }}).</p>
     {% else %}
     <h3>1. Fuzzification</h3>
-    <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Variable</th><th>Valeur</th><th>Faible</th><th>Moyen</th><th>Élevé</th></tr></thead><tbody>
-      {% for m in f.memberships %}<tr><td>{{ m.label }}</td><td>{{ m.value|grade }}</td>
-        {% for n in ['low','medium','high'] %}<td class="degree" style="--d:{{ m.degrees[n] }}">{{ '%.3f'|format(m.degrees[n]) }}</td>{% endfor %}</tr>{% endfor %}
+    <div class="table-responsive"><table class="table table-sm table-degrees"><thead><tr><th>Variable</th><th class="num">Valeur</th><th class="num">Faible</th><th class="num">Moyen</th><th class="num">Élevé</th></tr></thead><tbody>
+      {% for m in f.memberships %}<tr><td>{{ m.label }}</td><td class="num">{{ m.value|grade }}</td>
+        {% for n in ['low','medium','high'] %}<td class="num degree" style="--d:{{ m.degrees[n] }}">{{ '%.3f'|format(m.degrees[n]) }}</td>{% endfor %}</tr>{% endfor %}
     </tbody></table></div>
     <h3>2. Règles activées (ET = min, OU = max)</h3>
-    <div class="table-responsive"><table class="table table-sm"><thead><tr><th>Règle</th><th>Condition</th><th>Calcul</th><th>Force</th><th>Adéquation</th></tr></thead><tbody>
-      {% for rule in f.rules %}<tr><td><span class="rule-id">{{ rule.id }}</span></td><td>{{ rule.text }}</td><td><code>{{ rule.calculation }}</code></td><td>{{ '%.3f'|format(rule.strength) }}</td><td>{{ rule.then }}</td></tr>{% endfor %}
+    <div class="table-responsive"><table class="table table-sm table-stack"><thead><tr><th>Règle</th><th>Condition</th><th>Calcul</th><th>Force</th><th>Adéquation</th></tr></thead><tbody>
+      {% for rule in f.rules %}<tr><td><span class="rule-id">{{ rule.id }}</span></td><td data-label="Condition">{{ rule.text }}</td><td data-label="Calcul"><code>{{ rule.calculation }}</code></td><td data-label="Force">{{ '%.3f'|format(rule.strength) }}</td><td data-label="Adéquation">{{ rule.then }}</td></tr>{% endfor %}
     </tbody></table></div>
     <div class="row g-3">
       <div class="col-lg-4"><h3>3. Agrégation (max)</h3><table class="table table-sm"><tbody>
-        {% for label, strength in f.activations.items() %}<tr><td>{{ label }}</td><td>{{ '%.3f'|format(strength) }}</td></tr>{% endfor %}</tbody></table>
+        {% for label, strength in f.activations.items() %}<tr><td>{{ label }}</td><td class="num">{{ '%.3f'|format(strength) }}</td></tr>{% endfor %}</tbody></table>
         <h3>4. Centroïde</h3><p>Σ x·μ(x) = {{ f.numerator|num }}<br>Σ μ(x) = {{ f.denominator|num }}<br><b>Score = {{ f.numerator|num }} / {{ f.denominator|num }} ≈ {{ f.score|grade }}</b></p></div>
       <div class="col-lg-8">{{ canvas(curve_charts[code], 250) }}</div>
     </div>

@@ -9,6 +9,7 @@ from app import create_app
 from logic.engine import run_analysis
 from logic.fuzzy_logic import membership
 from logic.storage import Storage, validate_student
+from wording import accord
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 STORE = Storage(DATA)
@@ -207,3 +208,29 @@ def test_all_pages_and_results(client):
 
 def test_post_without_token_refused(client):
     assert client.post("/students/STU-001/delete").status_code == 400
+
+
+@pytest.mark.parametrize("saved,shown", [
+    ("1 spécialité(s) accessible(s) : Génie Logiciel. Recommandée(s) : Génie Logiciel.",
+     "1 spécialité accessible : Génie Logiciel. Recommandée : Génie Logiciel."),
+    ("2 spécialité(s) accessible(s) : A et B. Recommandée(s) : A et B.",
+     "2 spécialités accessibles : A et B. Recommandées : A et B."),
+    ("il manque 0.25 point(s).", "il manque 0.25 point."),
+    ("il manque 1.5 point(s).", "il manque 1.5 point."),
+    ("il manque 6 point(s).", "il manque 6 points."),
+    ("Exception(s) E5 non vérifiable(s) faute d'information.", "Exception E5 non vérifiable faute d'information."),
+    ("Par défaut : D1 et D2 rejeté(s) par exception, mais D4 reste valide.",
+     "Par défaut : D1 et D2 rejetés par exception, mais D4 reste valide."),
+    ("score non calculable (Réseaux et Systèmes non renseigné).",
+     "score non calculable (valeurs non renseignées : Réseaux et Systèmes)."),
+])
+def test_french_agreement(saved, shown):
+    assert accord(saved).replace("\u00a0", " ") == shown
+
+
+def test_no_optional_plural_on_pages(client):
+    client.post("/analysis/run-all", data={"csrf": client.token})
+    pages = ["/", "/students", "/students?q=STU-007", "/analysis", "/comparison?student=STU-007", "/rules"]
+    pages += [f"/results/{record['id']}" for record in client.store.analyses()]
+    for url in pages:
+        assert not re.search(r"\w\((s|e|es)\)", client.get(url).get_data(as_text=True)), url

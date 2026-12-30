@@ -1,44 +1,44 @@
 {% extends "base.html" %}{% from "macros.html" import badges %}
 {% block title %}Étudiants{% endblock %}
-{% block subtitle %}{{ rows|length }} affiché(s) sur {{ total }}{% endblock %}
+{% block subtitle %}{{ rows|length }} {{ plural(rows|length, 'étudiant affiché', 'étudiants affichés') }} sur {{ total }}{% endblock %}
 {% block actions %}<a class="btn btn-primary" href="{{ url_for('student_form') }}"><i class="bi bi-person-plus"></i> Ajouter</a>{% endblock %}
 {% block content %}
 <div class="card">
   <form class="row g-2 mb-3">
-    <div class="col-md-5"><input class="form-control" name="q" value="{{ q }}" placeholder="Rechercher par nom ou ID"></div>
-    <div class="col-md-3"><select class="form-select" name="access">
+    <div class="col-md-12 col-xl-4"><input class="form-control" name="q" value="{{ q }}" aria-label="Rechercher par nom ou ID" placeholder="Rechercher par nom ou ID"></div>
+    <div class="col-md-4 col-xl-3"><select class="form-select" name="access" aria-label="Accès">
       <option value="">Tous les accès</option>
       {% for code, s in specs.items() %}<option value="{{ code }}" {{ 'selected' if access == code }}>Accès : {{ s.name }}</option>{% endfor %}
       <option value="multi" {{ 'selected' if access == 'multi' }}>Plusieurs spécialités</option>
       <option value="none" {{ 'selected' if access == 'none' }}>Aucune spécialité</option>
     </select></div>
-    <div class="col-md-2"><select class="form-select" name="level">
+    <div class="col-md-4 col-xl-3"><select class="form-select" name="level" aria-label="Moyenne">
       <option value="">Toute moyenne</option>
       <option value="good" {{ 'selected' if level == 'good' }}>≥ 14/20</option>
       <option value="mid" {{ 'selected' if level == 'mid' }}>10 à 13,99</option>
       <option value="low" {{ 'selected' if level == 'low' }}>&lt; 10/20</option>
     </select></div>
-    <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary flex-fill">Filtrer</button>
-      <a class="btn btn-light" href="{{ url_for('students') }}" title="Réinitialiser"><i class="bi bi-arrow-counterclockwise"></i></a></div>
+    <div class="col-md-4 col-xl-2 d-flex gap-2"><button class="btn btn-primary flex-fill">Filtrer</button>
+      <a class="btn btn-light" href="{{ url_for('students') }}" title="Réinitialiser" aria-label="Réinitialiser les filtres"><i class="bi bi-arrow-counterclockwise"></i></a></div>
   </form>
-  <div class="table-responsive"><table class="table table-hover align-middle">
-    <thead><tr><th>ID</th><th>Nom complet</th><th>Moyenne</th><th>Maths</th><th>Algo</th><th>Prog</th><th>Accès (classique)</th><th class="text-end">Actions</th></tr></thead>
+  <div class="table-responsive"><table class="table table-hover table-students align-middle">
+    <thead><tr><th>ID</th><th>Nom complet</th><th class="num">Moyenne</th><th class="num">Maths</th><th class="num">Algo</th><th class="num">Prog</th><th>Accès <span class="wide">(classique)</span></th><th class="text-end">Actions</th></tr></thead>
     <tbody>
     {% for s, accessible in rows %}
-      <tr><td><code>{{ s.id }}</code></td>
-        <td><a href="{{ url_for('student_details', student_id=s.id) }}">{{ s.full_name }}</a></td>
-        <td>{{ s.average|grade }}</td><td>{{ s.mathematics|grade }}</td><td>{{ s.algorithmic|grade }}</td><td>{{ s.programming|grade }}</td>
-        <td>{{ badges(accessible, specs) }}</td>
-        <td class="text-end text-nowrap">
-          <a class="icon-btn" href="{{ url_for('student_details', student_id=s.id) }}" title="Détails"><i class="bi bi-eye"></i></a>
-          <a class="icon-btn" href="{{ url_for('analysis', student=s.id) }}" title="Analyser"><i class="bi bi-cpu"></i></a>
-          <a class="icon-btn" href="{{ url_for('student_form', student_id=s.id) }}" title="Modifier"><i class="bi bi-pencil"></i></a>
+      <tr><td class="cell-id"><span class="sid">{{ s.id }}</span></td>
+        <td class="cell-name"><a href="{{ url_for('student_details', student_id=s.id) }}">{{ s.full_name }}</a></td>
+        <td class="num" data-label="Moyenne">{{ s.average|grade }}</td><td class="num" data-label="Maths">{{ s.mathematics|grade }}</td><td class="num" data-label="Algo">{{ s.algorithmic|grade }}</td><td class="num" data-label="Prog">{{ s.programming|grade }}</td>
+        <td class="cell-access" data-label="Accès">{{ badges(accessible, specs) }}</td>
+        <td class="cell-actions">
+          <a class="icon-btn" href="{{ url_for('student_details', student_id=s.id) }}" title="Détails" aria-label="Détails de {{ s.full_name }}"><i class="bi bi-eye"></i></a>
+          <a class="icon-btn" href="{{ url_for('analysis', student=s.id) }}" title="Analyser" aria-label="Analyser {{ s.full_name }}"><i class="bi bi-cpu"></i></a>
+          <a class="icon-btn" href="{{ url_for('student_form', student_id=s.id) }}" title="Modifier" aria-label="Modifier {{ s.full_name }}"><i class="bi bi-pencil"></i></a>
           <form class="d-inline" method="post" action="{{ url_for('delete_student', student_id=s.id) }}" data-confirm="Supprimer {{ s.full_name }} ?">
             <input type="hidden" name="csrf" value="{{ csrf_token }}">
-            <button class="icon-btn danger" title="Supprimer"><i class="bi bi-trash"></i></button></form>
+            <button class="icon-btn danger" title="Supprimer" aria-label="Supprimer {{ s.full_name }}"><i class="bi bi-trash"></i></button></form>
         </td></tr>
     {% else %}
-      <tr><td colspan="8" class="text-center text-muted py-4">Aucun étudiant ne correspond.</td></tr>
+      <tr><td colspan="8" class="cell-empty text-center text-muted py-4">Aucun étudiant ne correspond.</td></tr>
     {% endfor %}
     </tbody>
   </table></div>

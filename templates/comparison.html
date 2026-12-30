@@ -10,17 +10,17 @@
 {% if record %}
 {% set r = record.results %}
 <div class="card mb-3"><h2>{{ student.full_name }}</h2>
-  <div class="table-responsive"><table class="table align-middle">
+  <div class="table-responsive"><table class="table table-stack align-middle">
     <thead><tr><th>Spécialité</th><th>Accessible</th><th>Recommandée</th><th>Défaut</th><th>Score flou</th><th>Lecture comparée</th></tr></thead><tbody>
     {% for code, s in specs.items() %}
     <tr><td><b>{{ s.name }}</b></td>
-      <td>{{ yesno(code in r.classical.accessible) }}</td><td>{{ yesno(code in r.classical.recommended) }}</td>
-      <td>{{ r.default.specializations[code].status }}</td>
-      <td>{{ r.fuzzy.specializations[code].score|grade if r.fuzzy.specializations[code].score is not none else 'non calculable' }}</td>
-      <td class="small">{{ r.comparison[code] }}</td></tr>
+      <td data-label="Accessible">{{ yesno(code in r.classical.accessible) }}</td><td data-label="Recommandée">{{ yesno(code in r.classical.recommended) }}</td>
+      <td class="status" data-label="Défaut">{{ r.default.specializations[code].status }}</td>
+      <td data-label="Score flou">{{ r.fuzzy.specializations[code].score|grade if r.fuzzy.specializations[code].score is not none else 'non calculable' }}</td>
+      <td data-label="Lecture">{{ r.comparison[code]|accord }}</td></tr>
     {% endfor %}
   </tbody></table></div>
-  <a href="{{ url_for('results', analysis_id=record.id) }}">Voir l'analyse détaillée</a>
+  <a class="d-inline-block mt-3" href="{{ url_for('results', analysis_id=record.id) }}">Voir l'analyse détaillée</a>
 </div>
 <div class="row g-3 mb-3">
   <div class="col-lg-6"><div class="card h-100"><h2>Décisions binaires (1 = oui)</h2>{{ canvas(charts.binary) }}</div></div>
@@ -34,15 +34,15 @@
 {% else %}<div class="card mb-3">Aucun étudiant à comparer.</div>{% endif %}
 
 <div class="card"><h2>Comparaison générale</h2>
-  <div class="table-responsive"><table class="table">
+  <div class="table-responsive"><table class="table table-stack">
     <thead><tr><th>Critère</th><th>Classique</th><th>Par défaut</th><th>Floue</th></tr></thead><tbody>
-    <tr><th>Connaissances</th><td>Faits, prédicats, règles strictes</td><td>Défauts et exceptions</td><td>Ensembles flous et règles linguistiques</td></tr>
-    <tr><th>Mécanisme</th><td>Chaînage avant monotone</td><td>Conclusion provisoire puis révision</td><td>Mamdani et centroïde</td></tr>
-    <tr><th>Exceptions</th><td>À écrire dans chaque règle</td><td>Natives, les conclusions sont rétractables</td><td>Atténuation par règles pénalisantes</td></tr>
-    <tr><th>Information manquante</th><td>Non dérivable (monde clos)</td><td>Le défaut reste applicable</td><td>Score non calculable</td></tr>
-    <tr><th>Imprécision</th><td>Non (13,99 ≠ 14)</td><td>Non</td><td>Oui, transitions graduelles</td></tr>
-    <tr><th>Avantage</th><td>Rigueur et traçabilité</td><td>Raisonne avec des connaissances incomplètes</td><td>Nuance et classement</td></tr>
-    <tr><th>Limite</th><td>Effet de seuil rigide</td><td>Exceptions à prévoir une par une</td><td>Choix subjectif des fonctions, moins lisible</td></tr>
+    <tr><th>Connaissances</th><td data-label="Classique">Faits, prédicats, règles strictes</td><td data-label="Par défaut">Défauts et exceptions</td><td data-label="Floue">Ensembles flous et règles linguistiques</td></tr>
+    <tr><th>Mécanisme</th><td data-label="Classique">Chaînage avant monotone</td><td data-label="Par défaut">Conclusion provisoire puis révision</td><td data-label="Floue">Mamdani et centroïde</td></tr>
+    <tr><th>Exceptions</th><td data-label="Classique">À écrire dans chaque règle</td><td data-label="Par défaut">Natives, les conclusions sont rétractables</td><td data-label="Floue">Atténuation par règles pénalisantes</td></tr>
+    <tr><th>Information manquante</th><td data-label="Classique">Non dérivable (monde clos)</td><td data-label="Par défaut">Le défaut reste applicable</td><td data-label="Floue">Score non calculable</td></tr>
+    <tr><th>Imprécision</th><td data-label="Classique">Non (13,99 ≠ 14)</td><td data-label="Par défaut">Non</td><td data-label="Floue">Oui, transitions graduelles</td></tr>
+    <tr><th>Avantage</th><td data-label="Classique">Rigueur et traçabilité</td><td data-label="Par défaut">Raisonne avec des connaissances incomplètes</td><td data-label="Floue">Nuance et classement</td></tr>
+    <tr><th>Limite</th><td data-label="Classique">Effet de seuil rigide</td><td data-label="Par défaut">Exceptions à prévoir une par une</td><td data-label="Floue">Choix subjectif des fonctions, moins lisible</td></tr>
   </tbody></table></div>
 </div>
 {% endblock %}
