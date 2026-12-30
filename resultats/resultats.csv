@@ -1,0 +1,16 @@
+﻿ID;Nom;Règles classiques;Accessibles;Recommandées;Candidatures par défaut;Révisées;Exceptions;Score IA /20;Score GL /20;Score Cyber /20
+STU-001;Amina Benali;R0 R1 R4 R7 R2 R5 R8 R3 R6 R9 R10 R11 R12;IA GL Cyber;IA GL Cyber;IA GL Cyber;-;-;18.15;18.15;18.01
+STU-002;Yacine Boudjemaa;R0 R1 R2 R3;IA;IA;IA;-;-;18.01;9.22;5.0
+STU-003;Sara Khelifi;R0 R4 R5 R6;GL;GL;GL;-;-;8.58;18.15;7.42
+STU-004;Mohamed Amine Cherif;R0 R7 R8 R9;Cyber;Cyber;Cyber;-;-;8.0;8.79;18.08
+STU-005;Lina Hamdani;R0;-;-;-;-;-;10.0;10.0;10.0
+STU-006;Karim Zerrouki;-;-;-;-;IA;E7;4.36;6.18;5.46
+STU-007;Nour El Houda Saidi;R0 R1 R2;IA;-;-;IA;E1;11.62;4.43;5.05
+STU-008;Walid Messaoudi;R0;-;-;-;Cyber;E5;7.42;8.84;4.03
+STU-009;Imene Rahmani;R0 R1 R4 R2 R5 R6 R10;IA GL;GL;GL;IA;E2;6.0;15.43;8.58
+STU-010;Abderrahmane Guerfi;R0 R4 R7 R5 R8 R6 R12;GL Cyber;GL;GL Cyber;-;-;10.0;15.18;12.58
+STU-011;Rania Bouzid;R0 R1 R4 R2 R5 R3 R6 R10;IA GL;IA GL;IA GL;-;-;18.11;15.43;8.58
+STU-012;Sofiane Kaddour;R0 R7;-;-;Cyber;-;-;8.58;8.24;17.15
+STU-013;Houssem Ferhat;R0 R4 R5;GL;-;-;GL;E4;10.0;6.0;10.0
+STU-014;Meriem Aissaoui;R0;-;-;Cyber;-;-;10.0;10.0;
+STU-015;Anis Belkacem;R0;-;-;-;-;-;13.28;11.42;10.78

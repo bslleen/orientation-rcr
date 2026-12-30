@@ -1,0 +1,12 @@
+{% macro canvas(config, height=260) -%}
+<div class="chart-box" style="height:{{ height }}px"><canvas data-chart='{{ config|tojson }}'></canvas></div>
+{%- endmacro %}
+
+{% macro badges(codes, specs) -%}
+  {% for code in codes %}<span class="spec-badge" style="--c:{{ specs[code].color }}">{{ specs[code].short }}</span>
+  {% else %}<span class="text-muted small">Aucune</span>{% endfor %}
+{%- endmacro %}
+
+{% macro yesno(flag, yes="Oui", no="Non") -%}
+<span class="pill {{ 'pill-yes' if flag else 'pill-no' }}"><i class="bi bi-{{ 'check-lg' if flag else 'x-lg' }}"></i> {{ yes if flag else no }}</span>
+{%- endmacro %}

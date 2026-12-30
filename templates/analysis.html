@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% from "macros.html" import badges %}
+{% block title %}Analyse d'un étudiant{% endblock %}
+{% block subtitle %}Exécute les trois raisonnements et enregistre le résultat{% endblock %}
+{% block content %}
+<form method="post" action="{{ url_for('run') }}" class="card mb-3">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <label class="form-label" for="student_id">Étudiant</label>
+  <div class="d-flex flex-column flex-sm-row gap-2">
+    <select class="form-select" id="student_id" name="student_id" required>
+      <option value="" disabled {{ 'selected' if not selected }}>Choisir un étudiant…</option>
+      {% for s in students %}<option value="{{ s.id }}" {{ 'selected' if s.id == selected }}>{{ s.id }} · {{ s.full_name }} ({{ s.average|grade }})</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary text-nowrap"><i class="bi bi-play-fill"></i> Lancer l'analyse</button>
+  </div>
+</form>
+<div class="row g-3 mb-3">
+  {% for icon, title, text in [('diagram-3', 'Logique classique', 'Faits, prédicats, règles et chaînage avant.'),
+      ('arrow-repeat', 'Raisonnement par défaut', 'Conclusions provisoires, exceptions et révision.'),
+      ('water', 'Logique floue', 'Fuzzification, inférence de Mamdani et centroïde.')] %}
+  <div class="col-md-4"><div class="card h-100"><span class="stat-icon mb-2"><i class="bi bi-{{ icon }}"></i></span><h2>{{ title }}</h2><p class="text-muted mb-0">{{ text }}</p></div></div>
+  {% endfor %}
+</div>
+<div class="card"><h2>Historique</h2>
+  <div class="table-responsive"><table class="table table-hover align-middle">
+    <thead><tr><th>Date</th><th>Étudiant</th><th>Recommandées</th><th></th></tr></thead><tbody>
+    {% for a in history %}<tr><td>{{ a.date.replace('T',' ') }}</td><td>{{ a.student.full_name }}</td><td>{{ badges(a.results.classical.recommended, specs) }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('results', analysis_id=a.id) }}">Voir</a></td></tr>
+    {% else %}<tr><td colspan="4" class="text-muted text-center py-3">Aucune analyse.</td></tr>{% endfor %}
+  </tbody></table></div>
+</div>
+{% endblock %}

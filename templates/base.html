@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Orientation{% endblock %} · Orientation Universitaire</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% macro nav(endpoint, icon, text) %}
+  <a class="side-link {{ 'active' if request.endpoint in endpoint.split() }}" href="{{ url_for(endpoint.split()[0]) }}">
+    <i class="bi bi-{{ icon }}"></i>{{ text }}</a>
+{% endmacro %}
+<aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="menu">
+  <div class="brand">
+    <span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>
+    <div>Orientation<small>Université 8 Mai 1945 Guelma</small></div>
+    <button type="button" class="btn-close btn-close-white d-lg-none ms-auto" data-bs-dismiss="offcanvas" data-bs-target="#menu" aria-label="Fermer"></button>
+  </div>
+  <nav>
+    {{ nav('dashboard', 'grid-1x2', 'Tableau de bord') }}
+    {{ nav('students student_form student_details', 'people', 'Étudiants') }}
+    {{ nav('analysis results', 'cpu', 'Analyse') }}
+    {{ nav('comparison', 'bar-chart-line', 'Comparaison') }}
+    {{ nav('rules', 'journal-code', 'Base de règles') }}
+  </nav>
+  <div class="side-foot">TP RCR 2026/2027<br>Notes sur 20</div>
+</aside>
+<main>
+  <header class="topbar">
+    <button class="btn btn-light d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-label="Menu"><i class="bi bi-list"></i></button>
+    <div>
+      <h1>{{ self.title() }}</h1>
+      <p>{% block subtitle %}{% endblock %}</p>
+    </div>
+    <div class="ms-auto">{% block actions %}{% endblock %}</div>
+  </header>
+  {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show">{{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button></div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+  <footer>Modèle pédagogique : les seuils sont des hypothèses de modélisation, et non des conditions officielles d'admission.</footer>
+</main>
+<script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+</body>
+</html>

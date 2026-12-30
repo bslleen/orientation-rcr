@@ -1,0 +1,1333 @@
+{
+  "attributes": {
+    "average": {
+      "label": "Moyenne académique",
+      "predicate": "moyenne"
+    },
+    "mathematics": {
+      "label": "Mathématiques",
+      "predicate": "maths"
+    },
+    "statistics": {
+      "label": "Statistiques",
+      "predicate": "stats"
+    },
+    "algorithmic": {
+      "label": "Algorithmique",
+      "predicate": "algo"
+    },
+    "programming": {
+      "label": "Programmation",
+      "predicate": "prog"
+    },
+    "networking": {
+      "label": "Réseaux",
+      "predicate": "reseaux"
+    },
+    "operating_systems": {
+      "label": "Systèmes d'exploitation",
+      "predicate": "se_exploit"
+    },
+    "software_design": {
+      "label": "Conception logicielle",
+      "predicate": "conception"
+    },
+    "interest_ai": {
+      "label": "Intérêt pour l'IA",
+      "predicate": "interet_ia"
+    },
+    "interest_se": {
+      "label": "Intérêt pour le Génie logiciel",
+      "predicate": "interet_gl"
+    },
+    "interest_cs": {
+      "label": "Intérêt pour la Cybersécurité",
+      "predicate": "interet_cyber"
+    }
+  },
+  "specializations": {
+    "AI": {
+      "name": "Intelligence Artificielle",
+      "short": "IA",
+      "color": "#2f6bff",
+      "interest": "interest_ai",
+      "core": [
+        "mathematics",
+        "statistics",
+        "algorithmic",
+        "programming"
+      ]
+    },
+    "SE": {
+      "name": "Génie Logiciel",
+      "short": "GL",
+      "color": "#12a594",
+      "interest": "interest_se",
+      "core": [
+        "programming",
+        "algorithmic",
+        "software_design"
+      ]
+    },
+    "CS": {
+      "name": "Cybersécurité",
+      "short": "Cyber",
+      "color": "#8b5cf6",
+      "interest": "interest_cs",
+      "core": [
+        "networking",
+        "operating_systems",
+        "programming"
+      ]
+    }
+  },
+  "literals": {
+    "admis": "admissible(x) : moyenne ≥ 10",
+    "base_ai": "base_scientifique_ia(x)",
+    "base_se": "base_developpement(x)",
+    "base_cs": "base_systemes(x)",
+    "access_ai": "accessible(x, IA)",
+    "access_se": "accessible(x, GL)",
+    "access_cs": "accessible(x, Cyber)",
+    "rec_ai": "recommande(x, IA)",
+    "rec_se": "recommande(x, GL)",
+    "rec_cs": "recommande(x, Cyber)",
+    "polyvalent": "profil_polyvalent(x)"
+  },
+  "classical_rules": [
+    {
+      "id": "R0",
+      "spec": null,
+      "kind": "prerequisite",
+      "name": "Validation académique",
+      "if": [
+        {
+          "var": "average",
+          "op": ">=",
+          "value": 10
+        }
+      ],
+      "then": "admis",
+      "justification": "Seuil de validation d'une année (10/20)."
+    },
+    {
+      "id": "R1",
+      "spec": "AI",
+      "kind": "prerequisite",
+      "name": "Base scientifique IA",
+      "if": [
+        {
+          "var": "mathematics",
+          "op": ">=",
+          "value": 14
+        },
+        {
+          "var": "algorithmic",
+          "op": ">=",
+          "value": 13
+        }
+      ],
+      "then": "base_ai",
+      "justification": "L'IA repose d'abord sur les mathématiques et l'algorithmique."
+    },
+    {
+      "id": "R2",
+      "spec": "AI",
+      "kind": "access",
+      "name": "Accès à l'IA",
+      "if": [
+        {
+          "fact": "admis"
+        },
+        {
+          "fact": "base_ai"
+        },
+        {
+          "var": "statistics",
+          "op": ">=",
+          "value": 12
+        },
+        {
+          "var": "average",
+          "op": ">=",
+          "value": 12
+        }
+      ],
+      "then": "access_ai",
+      "justification": "Les statistiques sont nécessaires à l'apprentissage automatique ; moyenne plus sélective (12)."
+    },
+    {
+      "id": "R3",
+      "spec": "AI",
+      "kind": "recommendation",
+      "name": "Recommandation IA",
+      "if": [
+        {
+          "fact": "access_ai"
+        },
+        {
+          "var": "programming",
+          "op": ">=",
+          "value": 12
+        },
+        {
+          "var": "interest_ai",
+          "op": ">=",
+          "value": 13
+        }
+      ],
+      "then": "rec_ai",
+      "justification": "Recommander exige de savoir programmer et d'être réellement intéressé."
+    },
+    {
+      "id": "R4",
+      "spec": "SE",
+      "kind": "prerequisite",
+      "name": "Base développement",
+      "if": [
+        {
+          "var": "programming",
+          "op": ">=",
+          "value": 13
+        },
+        {
+          "var": "algorithmic",
+          "op": ">=",
+          "value": 12
+        }
+      ],
+      "then": "base_se",
+      "justification": "Programmation et algorithmique sont le socle du développement."
+    },
+    {
+      "id": "R5",
+      "spec": "SE",
+      "kind": "access",
+      "name": "Accès au Génie logiciel",
+      "if": [
+        {
+          "fact": "admis"
+        },
+        {
+          "fact": "base_se"
+        },
+        {
+          "var": "software_design",
+          "op": ">=",
+          "value": 12
+        },
+        {
+          "var": "average",
+          "op": ">=",
+          "value": 11
+        }
+      ],
+      "then": "access_se",
+      "justification": "La conception distingue le génie logiciel du simple codage."
+    },
+    {
+      "id": "R6",
+      "spec": "SE",
+      "kind": "recommendation",
+      "name": "Recommandation GL",
+      "if": [
+        {
+          "fact": "access_se"
+        },
+        {
+          "var": "interest_se",
+          "op": ">=",
+          "value": 13
+        }
+      ],
+      "then": "rec_se",
+      "justification": "L'intérêt transforme un accès possible en recommandation."
+    },
+    {
+      "id": "R7",
+      "spec": "CS",
+      "kind": "prerequisite",
+      "name": "Base systèmes et réseaux",
+      "if": [
+        {
+          "var": "networking",
+          "op": ">=",
+          "value": 13
+        },
+        {
+          "var": "operating_systems",
+          "op": ">=",
+          "value": 12
+        }
+      ],
+      "then": "base_cs",
+      "justification": "La sécurité suppose de comprendre les réseaux et les systèmes."
+    },
+    {
+      "id": "R8",
+      "spec": "CS",
+      "kind": "access",
+      "name": "Accès à la Cybersécurité",
+      "if": [
+        {
+          "fact": "admis"
+        },
+        {
+          "fact": "base_cs"
+        },
+        {
+          "var": "programming",
+          "op": ">=",
+          "value": 11
+        },
+        {
+          "var": "average",
+          "op": ">=",
+          "value": 11
+        }
+      ],
+      "then": "access_cs",
+      "justification": "Un minimum de programmation est requis pour l'analyse et les scripts."
+    },
+    {
+      "id": "R9",
+      "spec": "CS",
+      "kind": "recommendation",
+      "name": "Recommandation Cyber",
+      "if": [
+        {
+          "fact": "access_cs"
+        },
+        {
+          "var": "interest_cs",
+          "op": ">=",
+          "value": 13
+        }
+      ],
+      "then": "rec_cs",
+      "justification": "L'intérêt transforme un accès possible en recommandation."
+    },
+    {
+      "id": "R10",
+      "spec": null,
+      "kind": "profile",
+      "name": "Polyvalence IA + GL",
+      "if": [
+        {
+          "fact": "access_ai"
+        },
+        {
+          "fact": "access_se"
+        }
+      ],
+      "then": "polyvalent",
+      "justification": "Au moins deux spécialités accessibles."
+    },
+    {
+      "id": "R11",
+      "spec": null,
+      "kind": "profile",
+      "name": "Polyvalence IA + Cyber",
+      "if": [
+        {
+          "fact": "access_ai"
+        },
+        {
+          "fact": "access_cs"
+        }
+      ],
+      "then": "polyvalent",
+      "justification": "Au moins deux spécialités accessibles."
+    },
+    {
+      "id": "R12",
+      "spec": null,
+      "kind": "profile",
+      "name": "Polyvalence GL + Cyber",
+      "if": [
+        {
+          "fact": "access_se"
+        },
+        {
+          "fact": "access_cs"
+        }
+      ],
+      "then": "polyvalent",
+      "justification": "Au moins deux spécialités accessibles."
+    }
+  ],
+  "default_rules": [
+    {
+      "id": "D1",
+      "spec": "AI",
+      "name": "Compétences IA",
+      "prerequisite": [
+        {
+          "var": "mathematics",
+          "op": ">=",
+          "value": 14
+        },
+        {
+          "var": "algorithmic",
+          "op": ">=",
+          "value": 13
+        }
+      ],
+      "text": "Normalement, un étudiant fort en mathématiques et en algorithmique est candidat à l'IA."
+    },
+    {
+      "id": "D2",
+      "spec": "SE",
+      "name": "Compétences GL",
+      "prerequisite": [
+        {
+          "var": "programming",
+          "op": ">=",
+          "value": 13
+        },
+        {
+          "var": "software_design",
+          "op": ">=",
+          "value": 12
+        }
+      ],
+      "text": "Normalement, un étudiant fort en programmation et en conception est candidat au Génie logiciel."
+    },
+    {
+      "id": "D3",
+      "spec": "CS",
+      "name": "Compétences Cyber",
+      "prerequisite": [
+        {
+          "var": "networking",
+          "op": ">=",
+          "value": 13
+        },
+        {
+          "var": "operating_systems",
+          "op": ">=",
+          "value": 12
+        }
+      ],
+      "text": "Normalement, un étudiant fort en réseaux et en systèmes est candidat à la Cybersécurité."
+    },
+    {
+      "id": "D4",
+      "spec": "AI",
+      "name": "Intérêt IA",
+      "prerequisite": [
+        {
+          "var": "interest_ai",
+          "op": ">=",
+          "value": 15
+        }
+      ],
+      "text": "Normalement, un fort intérêt pour l'IA rend l'étudiant candidat, sauf preuve contraire."
+    },
+    {
+      "id": "D5",
+      "spec": "SE",
+      "name": "Intérêt GL",
+      "prerequisite": [
+        {
+          "var": "interest_se",
+          "op": ">=",
+          "value": 15
+        }
+      ],
+      "text": "Normalement, un fort intérêt pour le GL rend l'étudiant candidat, sauf preuve contraire."
+    },
+    {
+      "id": "D6",
+      "spec": "CS",
+      "name": "Intérêt Cyber",
+      "prerequisite": [
+        {
+          "var": "interest_cs",
+          "op": ">=",
+          "value": 15
+        }
+      ],
+      "text": "Normalement, un fort intérêt pour la cybersécurité rend l'étudiant candidat, sauf preuve contraire."
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "E1",
+      "name": "Programmation très faible",
+      "conditions": [
+        {
+          "var": "programming",
+          "op": "<",
+          "value": 8
+        }
+      ],
+      "defeats": [
+        "D1",
+        "D4"
+      ],
+      "reason": "une programmation très faible empêche de réaliser des projets d'IA, malgré les autres atouts"
+    },
+    {
+      "id": "E2",
+      "name": "Compétences IA sans intérêt",
+      "conditions": [
+        {
+          "var": "interest_ai",
+          "op": "<",
+          "value": 8
+        }
+      ],
+      "defeats": [
+        "D1"
+      ],
+      "reason": "les compétences contredisent l'intérêt : l'étudiant ne souhaite pas s'orienter vers l'IA"
+    },
+    {
+      "id": "E3",
+      "name": "Algorithmique très faible",
+      "conditions": [
+        {
+          "var": "algorithmic",
+          "op": "<",
+          "value": 9
+        }
+      ],
+      "defeats": [
+        "D2",
+        "D5"
+      ],
+      "reason": "une algorithmique très faible compromet le développement logiciel"
+    },
+    {
+      "id": "E4",
+      "name": "Compétences GL sans intérêt",
+      "conditions": [
+        {
+          "var": "interest_se",
+          "op": "<",
+          "value": 8
+        }
+      ],
+      "defeats": [
+        "D2"
+      ],
+      "reason": "les compétences contredisent l'intérêt : l'étudiant ne souhaite pas s'orienter vers le GL"
+    },
+    {
+      "id": "E5",
+      "name": "Réseaux et systèmes très faibles",
+      "conditions": [
+        {
+          "var": "networking",
+          "op": "<",
+          "value": 9
+        },
+        {
+          "var": "operating_systems",
+          "op": "<",
+          "value": 9
+        }
+      ],
+      "defeats": [
+        "D6"
+      ],
+      "reason": "l'intérêt ne compense pas des bases très faibles en réseaux et en systèmes"
+    },
+    {
+      "id": "E6",
+      "name": "Compétences Cyber sans intérêt",
+      "conditions": [
+        {
+          "var": "interest_cs",
+          "op": "<",
+          "value": 8
+        }
+      ],
+      "defeats": [
+        "D3"
+      ],
+      "reason": "les compétences contredisent l'intérêt : l'étudiant ne souhaite pas s'orienter vers la cybersécurité"
+    },
+    {
+      "id": "E7",
+      "name": "Année non validée",
+      "conditions": [
+        {
+          "var": "average",
+          "op": "<",
+          "value": 10
+        }
+      ],
+      "defeats": [
+        "D1",
+        "D2",
+        "D3",
+        "D4",
+        "D5",
+        "D6"
+      ],
+      "reason": "la moyenne inférieure à 10/20 interdit toute candidature à une spécialité"
+    },
+    {
+      "id": "E8",
+      "name": "Mathématiques très faibles",
+      "conditions": [
+        {
+          "var": "mathematics",
+          "op": "<",
+          "value": 8
+        }
+      ],
+      "defeats": [
+        "D4"
+      ],
+      "reason": "des mathématiques très faibles contredisent la seule motivation pour l'IA"
+    }
+  ],
+  "fuzzy": {
+    "universe": [
+      0,
+      20
+    ],
+    "step": 0.01,
+    "input_sets": {
+      "low": {
+        "label": "Faible",
+        "type": "trapezoid",
+        "points": [
+          0,
+          0,
+          6,
+          10
+        ]
+      },
+      "medium": {
+        "label": "Moyen",
+        "type": "triangle",
+        "points": [
+          7,
+          11,
+          15
+        ]
+      },
+      "high": {
+        "label": "Élevé",
+        "type": "trapezoid",
+        "points": [
+          12,
+          16,
+          20,
+          20
+        ]
+      }
+    },
+    "output_sets": {
+      "very_low": {
+        "label": "Très faible",
+        "type": "trapezoid",
+        "points": [
+          0,
+          0,
+          2,
+          5
+        ]
+      },
+      "low": {
+        "label": "Faible",
+        "type": "triangle",
+        "points": [
+          3,
+          6,
+          9
+        ]
+      },
+      "medium": {
+        "label": "Moyenne",
+        "type": "triangle",
+        "points": [
+          7,
+          10,
+          13
+        ]
+      },
+      "high": {
+        "label": "Élevée",
+        "type": "triangle",
+        "points": [
+          11,
+          14,
+          17
+        ]
+      },
+      "very_high": {
+        "label": "Très élevée",
+        "type": "trapezoid",
+        "points": [
+          15,
+          18,
+          20,
+          20
+        ]
+      }
+    },
+    "systems": {
+      "AI": {
+        "inputs": [
+          "mathematics",
+          "algorithmic",
+          "statistics",
+          "programming",
+          "interest_ai"
+        ],
+        "rules": [
+          {
+            "id": "F1",
+            "if": {
+              "and": [
+                {
+                  "var": "mathematics",
+                  "set": "high"
+                },
+                {
+                  "var": "algorithmic",
+                  "set": "high"
+                },
+                {
+                  "var": "interest_ai",
+                  "set": "high"
+                }
+              ]
+            },
+            "then": "very_high"
+          },
+          {
+            "id": "F2",
+            "if": {
+              "and": [
+                {
+                  "or": [
+                    {
+                      "and": [
+                        {
+                          "var": "mathematics",
+                          "set": "high"
+                        },
+                        {
+                          "var": "algorithmic",
+                          "set": "medium"
+                        }
+                      ]
+                    },
+                    {
+                      "and": [
+                        {
+                          "var": "mathematics",
+                          "set": "medium"
+                        },
+                        {
+                          "var": "algorithmic",
+                          "set": "high"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "var": "interest_ai",
+                  "set": "high"
+                }
+              ]
+            },
+            "then": "high"
+          },
+          {
+            "id": "F3",
+            "if": {
+              "and": [
+                {
+                  "var": "mathematics",
+                  "set": "medium"
+                },
+                {
+                  "var": "algorithmic",
+                  "set": "medium"
+                },
+                {
+                  "var": "interest_ai",
+                  "set": "high"
+                }
+              ]
+            },
+            "then": "medium"
+          },
+          {
+            "id": "F4",
+            "if": {
+              "and": [
+                {
+                  "var": "mathematics",
+                  "set": "high"
+                },
+                {
+                  "var": "algorithmic",
+                  "set": "high"
+                },
+                {
+                  "var": "interest_ai",
+                  "set": "medium"
+                }
+              ]
+            },
+            "then": "high"
+          },
+          {
+            "id": "F5",
+            "if": {
+              "and": [
+                {
+                  "or": [
+                    {
+                      "var": "mathematics",
+                      "set": "medium"
+                    },
+                    {
+                      "var": "algorithmic",
+                      "set": "medium"
+                    }
+                  ]
+                },
+                {
+                  "var": "interest_ai",
+                  "set": "medium"
+                }
+              ]
+            },
+            "then": "medium"
+          },
+          {
+            "id": "F6",
+            "if": {
+              "or": [
+                {
+                  "var": "mathematics",
+                  "set": "low"
+                },
+                {
+                  "var": "algorithmic",
+                  "set": "low"
+                }
+              ]
+            },
+            "then": "low"
+          },
+          {
+            "id": "F7",
+            "if": {
+              "var": "interest_ai",
+              "set": "low"
+            },
+            "then": "low"
+          },
+          {
+            "id": "F8",
+            "if": {
+              "and": [
+                {
+                  "var": "mathematics",
+                  "set": "low"
+                },
+                {
+                  "var": "algorithmic",
+                  "set": "low"
+                }
+              ]
+            },
+            "then": "very_low"
+          },
+          {
+            "id": "F9",
+            "if": {
+              "and": [
+                {
+                  "var": "statistics",
+                  "set": "high"
+                },
+                {
+                  "var": "interest_ai",
+                  "set": "high"
+                },
+                {
+                  "or": [
+                    {
+                      "var": "mathematics",
+                      "set": "low"
+                    },
+                    {
+                      "var": "mathematics",
+                      "set": "medium"
+                    },
+                    {
+                      "var": "algorithmic",
+                      "set": "low"
+                    },
+                    {
+                      "var": "algorithmic",
+                      "set": "medium"
+                    }
+                  ]
+                }
+              ]
+            },
+            "then": "high"
+          },
+          {
+            "id": "F10",
+            "if": {
+              "var": "programming",
+              "set": "low"
+            },
+            "then": "low"
+          }
+        ]
+      },
+      "SE": {
+        "inputs": [
+          "programming",
+          "software_design",
+          "algorithmic",
+          "interest_se"
+        ],
+        "rules": [
+          {
+            "id": "F11",
+            "if": {
+              "and": [
+                {
+                  "var": "programming",
+                  "set": "high"
+                },
+                {
+                  "var": "software_design",
+                  "set": "high"
+                },
+                {
+                  "var": "interest_se",
+                  "set": "high"
+                }
+              ]
+            },
+            "then": "very_high"
+          },
+          {
+            "id": "F12",
+            "if": {
+              "and": [
+                {
+                  "or": [
+                    {
+                      "and": [
+                        {
+                          "var": "programming",
+                          "set": "high"
+                        },
+                        {
+                          "var": "software_design",
+                          "set": "medium"
+                        }
+                      ]
+                    },
+                    {
+                      "and": [
+                        {
+                          "var": "programming",
+                          "set": "medium"
+                        },
+                        {
+                          "var": "software_design",
+                          "set": "high"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "var": "interest_se",
+                  "set": "high"
+                }
+              ]
+            },
+            "then": "high"
+          },
+          {
+            "id": "F13",
+            "if": {
+              "and": [
+                {
+                  "var": "programming",
+                  "set": "medium"
+                },
+                {
+                  "var": "software_design",
+                  "set": "medium"
+                },
+                {
+                  "var": "interest_se",
+                  "set": "high"
+                }
+              ]
+            },
+            "then": "medium"
+          },
+          {
+            "id": "F14",
+            "if": {
+              "and": [
+                {
+                  "var": "programming",
+                  "set": "high"
+                },
+                {
+                  "var": "software_design",
+                  "set": "high"
+                },
+                {
+                  "var": "interest_se",
+                  "set": "medium"
+                }
+              ]
+            },
+            "then": "high"
+          },
+          {
+            "id": "F15",
+            "if": {
+              "and": [
+                {
+                  "or": [
+                    {
+                      "var": "programming",
+                      "set": "medium"
+                    },
+                    {
+                      "var": "software_design",
+                      "set": "medium"
+                    }
+                  ]
+                },
+                {
+                  "var": "interest_se",
+                  "set": "medium"
+                }
+              ]
+            },
+            "then": "medium"
+          },
+          {
+            "id": "F16",
+            "if": {
+              "or": [
+                {
+                  "var": "programming",
+                  "set": "low"
+                },
+                {
+                  "var": "software_design",
+                  "set": "low"
+                }
+              ]
+            },
+            "then": "low"
+          },
+          {
+            "id": "F17",
+            "if": {
+              "var": "interest_se",
+              "set": "low"
+            },
+            "then": "low"
+          },
+          {
+            "id": "F18",
+            "if": {
+              "and": [
+                {
+                  "var": "programming",
+                  "set": "low"
+                },
+                {
+                  "var": "software_design",
+                  "set": "low"
+                }
+              ]
+            },
+            "then": "very_low"
+          },
+          {
+            "id": "F19",
+            "if": {
+              "and": [
+                {
+                  "var": "algorithmic",
+                  "set": "high"
+                },
+                {
+                  "var": "interest_se",
+                  "set": "high"
+                },
+                {
+                  "or": [
+                    {
+                      "var": "programming",
+                      "set": "low"
+                    },
+                    {
+                      "var": "programming",
+                      "set": "medium"
+                    },
+                    {
+                      "var": "software_design",
+                      "set": "low"
+                    },
+                    {
+                      "var": "software_design",
+                      "set": "medium"
+                    }
+                  ]
+                }
+              ]
+            },
+            "then": "high"
+          },
+          {
+            "id": "F20",
+            "if": {
+              "var": "algorithmic",
+              "set": "low"
+            },
+            "then": "low"
+          }
+        ]
+      },
+      "CS": {
+        "inputs": [
+          "networking",
+          "operating_systems",
+          "programming",
+          "algorithmic",
+          "interest_cs"
+        ],
+        "rules": [
+          {
+            "id": "F21",
+            "if": {
+              "and": [
+                {
+                  "var": "networking",
+                  "set": "high"
+                },
+                {
+                  "var": "operating_systems",
+                  "set": "high"
+                },
+                {
+                  "var": "interest_cs",
+                  "set": "high"
+                }
+              ]
+            },
+            "then": "very_high"
+          },
+          {
+            "id": "F22",
+            "if": {
+              "and": [
+                {
+                  "or": [
+                    {
+                      "and": [
+                        {
+                          "var": "networking",
+                          "set": "high"
+                        },
+                        {
+                          "var": "operating_systems",
+                          "set": "medium"
+                        }
+                      ]
+                    },
+                    {
+                      "and": [
+                        {
+                          "var": "networking",
+                          "set": "medium"
+                        },
+                        {
+                          "var": "operating_systems",
+                          "set": "high"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "var": "interest_cs",
+                  "set": "high"
+                }
+              ]
+            },
+            "then": "high"
+          },
+          {
+            "id": "F23",
+            "if": {
+              "and": [
+                {
+                  "var": "networking",
+                  "set": "medium"
+                },
+                {
+                  "var": "operating_systems",
+                  "set": "medium"
+                },
+                {
+                  "var": "interest_cs",
+                  "set": "high"
+                }
+              ]
+            },
+            "then": "medium"
+          },
+          {
+            "id": "F24",
+            "if": {
+              "and": [
+                {
+                  "var": "networking",
+                  "set": "high"
+                },
+                {
+                  "var": "operating_systems",
+                  "set": "high"
+                },
+                {
+                  "var": "interest_cs",
+                  "set": "medium"
+                }
+              ]
+            },
+            "then": "high"
+          },
+          {
+            "id": "F25",
+            "if": {
+              "and": [
+                {
+                  "or": [
+                    {
+                      "var": "networking",
+                      "set": "medium"
+                    },
+                    {
+                      "var": "operating_systems",
+                      "set": "medium"
+                    }
+                  ]
+                },
+                {
+                  "var": "interest_cs",
+                  "set": "medium"
+                }
+              ]
+            },
+            "then": "medium"
+          },
+          {
+            "id": "F26",
+            "if": {
+              "or": [
+                {
+                  "var": "networking",
+                  "set": "low"
+                },
+                {
+                  "var": "operating_systems",
+                  "set": "low"
+                }
+              ]
+            },
+            "then": "low"
+          },
+          {
+            "id": "F27",
+            "if": {
+              "var": "interest_cs",
+              "set": "low"
+            },
+            "then": "low"
+          },
+          {
+            "id": "F28",
+            "if": {
+              "and": [
+                {
+                  "var": "networking",
+                  "set": "low"
+                },
+                {
+                  "var": "operating_systems",
+                  "set": "low"
+                }
+              ]
+            },
+            "then": "very_low"
+          },
+          {
+            "id": "F29",
+            "if": {
+              "var": "programming",
+              "set": "low"
+            },
+            "then": "low"
+          },
+          {
+            "id": "F30",
+            "if": {
+              "and": [
+                {
+                  "var": "algorithmic",
+                  "set": "high"
+                },
+                {
+                  "var": "interest_cs",
+                  "set": "high"
+                },
+                {
+                  "or": [
+                    {
+                      "var": "networking",
+                      "set": "low"
+                    },
+                    {
+                      "var": "networking",
+                      "set": "medium"
+                    },
+                    {
+                      "var": "operating_systems",
+                      "set": "low"
+                    },
+                    {
+                      "var": "operating_systems",
+                      "set": "medium"
+                    }
+                  ]
+                }
+              ]
+            },
+            "then": "high"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}{% from "macros.html" import canvas, yesno %}
+{% block title %}Comparaison des approches{% endblock %}
+{% block subtitle %}Les trois raisonnements sur un même étudiant{% endblock %}
+{% block content %}
+<form class="card mb-3"><div class="d-flex gap-2">
+  <select class="form-select" name="student" aria-label="Étudiant">
+    {% for s in students %}<option value="{{ s.id }}" {{ 'selected' if s.id == selected }}>{{ s.id }} · {{ s.full_name }}</option>{% endfor %}
+  </select><button class="btn btn-primary">Afficher</button></div></form>
+
+{% if record %}
+{% set r = record.results %}
+<div class="card mb-3"><h2>{{ student.full_name }}</h2>
+  <div class="table-responsive"><table class="table align-middle">
+    <thead><tr><th>Spécialité</th><th>Accessible</th><th>Recommandée</th><th>Défaut</th><th>Score flou</th><th>Lecture comparée</th></tr></thead><tbody>
+    {% for code, s in specs.items() %}
+    <tr><td><b>{{ s.name }}</b></td>
+      <td>{{ yesno(code in r.classical.accessible) }}</td><td>{{ yesno(code in r.classical.recommended) }}</td>
+      <td>{{ r.default.specializations[code].status }}</td>
+      <td>{{ r.fuzzy.specializations[code].score|grade if r.fuzzy.specializations[code].score is not none else 'non calculable' }}</td>
+      <td class="small">{{ r.comparison[code] }}</td></tr>
+    {% endfor %}
+  </tbody></table></div>
+  <a href="{{ url_for('results', analysis_id=record.id) }}">Voir l'analyse détaillée</a>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-6"><div class="card h-100"><h2>Décisions binaires (1 = oui)</h2>{{ canvas(charts.binary) }}</div></div>
+  <div class="col-lg-6"><div class="card h-100"><h2>Degrés d'adéquation</h2>{{ canvas(charts.fuzzy) }}</div></div>
+</div>
+{% elif student %}
+<div class="card text-center mb-3"><p>Aucune analyse à jour pour {{ student.full_name }}.</p>
+  <form method="post" action="{{ url_for('run') }}"><input type="hidden" name="csrf" value="{{ csrf_token }}">
+    <input type="hidden" name="student_id" value="{{ student.id }}"><input type="hidden" name="next" value="comparison">
+    <button class="btn btn-primary">Analyser et comparer</button></form></div>
+{% else %}<div class="card mb-3">Aucun étudiant à comparer.</div>{% endif %}
+
+<div class="card"><h2>Comparaison générale</h2>
+  <div class="table-responsive"><table class="table">
+    <thead><tr><th>Critère</th><th>Classique</th><th>Par défaut</th><th>Floue</th></tr></thead><tbody>
+    <tr><th>Connaissances</th><td>Faits, prédicats, règles strictes</td><td>Défauts et exceptions</td><td>Ensembles flous et règles linguistiques</td></tr>
+    <tr><th>Mécanisme</th><td>Chaînage avant monotone</td><td>Conclusion provisoire puis révision</td><td>Mamdani et centroïde</td></tr>
+    <tr><th>Exceptions</th><td>À écrire dans chaque règle</td><td>Natives, les conclusions sont rétractables</td><td>Atténuation par règles pénalisantes</td></tr>
+    <tr><th>Information manquante</th><td>Non dérivable (monde clos)</td><td>Le défaut reste applicable</td><td>Score non calculable</td></tr>
+    <tr><th>Imprécision</th><td>Non (13,99 ≠ 14)</td><td>Non</td><td>Oui, transitions graduelles</td></tr>
+    <tr><th>Avantage</th><td>Rigueur et traçabilité</td><td>Raisonne avec des connaissances incomplètes</td><td>Nuance et classement</td></tr>
+    <tr><th>Limite</th><td>Effet de seuil rigide</td><td>Exceptions à prévoir une par une</td><td>Choix subjectif des fonctions, moins lisible</td></tr>
+  </tbody></table></div>
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}{% from "macros.html" import canvas %}
+{% block title %}Base de règles{% endblock %}
+{% block subtitle %}Toutes les règles sont lues depuis data/rules.json{% endblock %}
+{% block content %}
+<ul class="nav nav-pills mb-3">
+  {% for id, text in [('rc','Classiques'), ('rd','Par défaut'), ('re','Exceptions'), ('rf','Floues')] %}
+  <li class="nav-item"><button class="nav-link {{ 'active' if loop.first }}" data-bs-toggle="pill" data-bs-target="#{{ id }}" type="button">{{ text }}</button></li>
+  {% endfor %}
+</ul>
+<div class="tab-content">
+<section class="tab-pane show active" id="rc"><div class="card"><div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Règle</th><th>Conditions</th><th>Conclusion</th><th>Justification</th></tr></thead><tbody>
+  {% for r in kb.classical_rules %}<tr><td><span class="rule-id">{{ r.id }}</span><br>{{ r.name }}</td>
+    <td>{% for i in r['if'] %}<div>{{ kb.literals[i.fact].split(' :')[0] if i.fact else condition_text(i) }}</div>{% endfor %}</td>
+    <td><code>{{ kb.literals[r.then].split(' :')[0] }}</code></td><td class="small">{{ r.justification }}<br><code class="formula">{{ formulas[r.id] }}</code></td></tr>{% endfor %}
+</tbody></table></div></div></section>
+
+<section class="tab-pane" id="rd"><div class="card"><div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Défaut</th><th>Prérequis</th><th>Conclusion provisoire</th><th>Exceptions possibles</th></tr></thead><tbody>
+  {% for d in kb.default_rules %}<tr><td><span class="rule-id">{{ d.id }}</span><br>{{ d.text }}<br><code class="formula">{{ default_formulas[d.id] }}</code></td>
+    <td>{% for c in d.prerequisite %}<div>{{ condition_text(c) }}</div>{% endfor %}</td><td>candidat(x, {{ specs[d.spec].short }})</td>
+    <td>{% for e in kb.exceptions if d.id in e.defeats %}{{ e.id }}{{ ', ' if not loop.last }}{% endfor %}</td></tr>{% endfor %}
+</tbody></table></div></div></section>
+
+<section class="tab-pane" id="re"><div class="card"><div class="table-responsive"><table class="table align-middle">
+  <thead><tr><th>Exception</th><th>Conditions (toutes requises)</th><th>Conclusion</th><th>Motif</th></tr></thead><tbody>
+  {% for e in kb.exceptions %}<tr><td><span class="rule-id">{{ e.id }}</span><br>{{ e.name }}</td>
+    <td>{% for c in e.conditions %}<div>{{ condition_text(c) }}</div>{% endfor %}</td>
+    <td>anormal(x) pour {{ e.defeats|join(', ') }}</td><td class="small">{{ e.reason }}</td></tr>{% endfor %}
+</tbody></table></div></div></section>
+
+<section class="tab-pane" id="rf">
+  <div class="row g-3 mb-3">
+    <div class="col-lg-6"><div class="card h-100"><h2>Entrées : Faible, Moyen, Élevé</h2>{{ canvas(input_chart) }}</div></div>
+    <div class="col-lg-6"><div class="card h-100"><h2>Sortie : degré d'adéquation</h2>{{ canvas(output_chart) }}</div></div>
+  </div>
+  <div class="card mb-3"><h2>Définition mathématique</h2>
+    <code class="formula">trimf(x;a,b,c) = max(0, min((x−a)/(b−a), (c−x)/(c−b)))</code>
+    <code class="formula">trapmf(x;a,b,c,d) = max(0, min((x−a)/(b−a), 1, (d−x)/(d−c)))</code>
+    <table class="table table-sm mt-2"><thead><tr><th>Variable</th><th>Ensemble</th><th>Forme</th><th>Points</th></tr></thead><tbody>
+    {% for group, sets in [('Entrée', kb.fuzzy.input_sets), ('Sortie', kb.fuzzy.output_sets)] %}{% for s in sets.values() %}
+      <tr><td>{{ group }}</td><td>{{ s.label }}</td><td>{{ s.type }}</td><td>{{ s.points|join(', ') }}</td></tr>{% endfor %}{% endfor %}
+    </tbody></table></div>
+  {% for code, system in kb.fuzzy.systems.items() %}
+  <div class="card mb-3 verdict" style="--c:{{ specs[code].color }}"><h2>{{ specs[code].name }}</h2>
+    <table class="table table-sm"><thead><tr><th>Règle</th><th>SI</th><th>ALORS adéquation est</th></tr></thead><tbody>
+    {% for r in system.rules %}<tr><td><span class="rule-id">{{ r.id }}</span></td><td>{{ fuzzy_text(r['if']) }}</td><td>{{ kb.fuzzy.output_sets[r.then].label }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% endfor %}
+</section>
+</div>
+{% endblock %}

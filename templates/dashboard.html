@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% from "macros.html" import canvas, badges %}
+{% block title %}Tableau de bord{% endblock %}
+{% block subtitle %}Vue d'ensemble des profils et des raisonnements{% endblock %}
+{% block actions %}
+<form method="post" action="{{ url_for('run_all') }}">
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <button class="btn btn-primary"><i class="bi bi-lightning-charge"></i> Analyser tous les étudiants</button>
+</form>
+{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  {% for icon, value, text in [('people', total_students, 'Étudiants'), ('activity', total_analyses, 'Analyses enregistrées'),
+       ('unlock', total_accessible, 'Accès ouverts (cumul)'), ('slash-circle', no_access, 'Étudiants sans accès')] %}
+  <div class="col-6 col-xl-3"><div class="card stat">
+    <span class="stat-icon"><i class="bi bi-{{ icon }}"></i></span><div><strong>{{ value }}</strong><span>{{ text }}</span></div>
+  </div></div>
+  {% endfor %}
+</div>
+{% if analysed < total_students %}
+<div class="alert alert-info">{{ total_students - analysed }} étudiant(s) sans analyse à jour : ils ne figurent pas dans les graphiques.</div>
+{% endif %}
+<div class="row g-3 mb-3">
+  <div class="col-xl-4"><div class="card h-100"><h2>Répartition des recommandations</h2>{{ canvas(charts.distribution) }}</div></div>
+  <div class="col-xl-8"><div class="card h-100"><h2>Spécialités selon l'approche</h2>{{ canvas(charts.approaches) }}</div></div>
+</div>
+<div class="card mb-3"><h2>Score flou moyen par spécialité</h2>{{ canvas(charts.fuzzy, 170) }}</div>
+<div class="card">
+  <h2>Analyses récentes</h2>
+  <div class="table-responsive"><table class="table table-hover align-middle">
+    <thead><tr><th>Date</th><th>Étudiant</th><th>Accessibles</th><th>Recommandées</th><th>Meilleur score flou</th><th></th></tr></thead>
+    <tbody>
+    {% for a in recent %}
+      <tr><td class="text-nowrap">{{ a.date.replace('T', ' ') }}</td><td>{{ a.student.full_name }} <small class="text-muted">{{ a.student.id }}</small></td>
+        <td>{{ badges(a.results.classical.accessible, specs) }}</td><td>{{ badges(a.results.classical.recommended, specs) }}</td>
+        <td>{% if a.results.fuzzy.ranking %}{{ specs[a.results.fuzzy.ranking[0].spec].short }} · {{ a.results.fuzzy.ranking[0].score|grade }}{% else %}—{% endif %}</td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('results', analysis_id=a.id) }}">Voir</a></td></tr>
+    {% else %}
+      <tr><td colspan="6" class="text-center text-muted py-4">Aucune analyse pour le moment.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

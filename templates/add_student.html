@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Modifier un étudiant' if student else 'Ajouter un étudiant' }}{% endblock %}
+{% block subtitle %}{{ student.id if student else "L'identifiant unique est généré automatiquement" }}{% endblock %}
+{% block content %}
+{% if errors %}<div class="alert alert-danger"><strong>Enregistrement refusé.</strong>
+  <ul class="mb-0">{% for message in errors.values() %}<li>{{ message }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" class="card" novalidate>
+  <input type="hidden" name="csrf" value="{{ csrf_token }}">
+  <label class="form-label" for="full_name">Nom complet</label>
+  <input id="full_name" class="form-control mb-4 {{ 'is-invalid' if errors.full_name }}" name="full_name" value="{{ values.full_name }}" maxlength="80" required>
+  {% for title, keys in [('Résultats académiques', ['average','mathematics','statistics']),
+       ('Compétences', ['algorithmic','programming','networking','operating_systems','software_design']),
+       ('Intérêts', ['interest_ai','interest_se','interest_cs'])] %}
+  <h2>{{ title }}</h2>
+  <div class="row g-3 mb-4">
+    {% for key in keys %}
+    <div class="col-sm-6 col-lg-4">
+      <label class="form-label" for="{{ key }}">{{ kb.attributes[key].label }}</label>
+      <div class="input-group">
+        <input id="{{ key }}" class="form-control grade-input {{ 'is-invalid' if errors[key] }}" name="{{ key }}" inputmode="decimal" placeholder="ex. 12,5" value="{{ values[key] }}">
+        <span class="input-group-text">/20</span>
+      </div>
+      {% if key != 'average' %}
+      <div class="form-check mt-1"><input class="form-check-input unknown-toggle" type="checkbox" id="u_{{ key }}" name="unknown_{{ key }}" value="1" data-target="{{ key }}" {{ 'checked' if values['unknown_' + key] }}>
+        <label class="form-check-label small text-muted" for="u_{{ key }}">Non évaluée</label></div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+  <div class="d-flex gap-2"><button class="btn btn-primary"><i class="bi bi-save"></i> Enregistrer</button>
+    <a class="btn btn-light" href="{{ url_for('student_details', student_id=student.id) if student else url_for('students') }}">Annuler</a></div>
+</form>
+{% endblock %}
