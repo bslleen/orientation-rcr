@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "macros.html" import canvas, yesno %}
+{% extends "base.html" %}{% from "macros.html" import canvas, yesno, status_hint %}
 {% block title %}Comparaison des approches{% endblock %}
 {% block subtitle %}Les trois raisonnements sur un même étudiant{% endblock %}
 {% block content %}
@@ -15,12 +15,13 @@
     {% for code, s in specs.items() %}
     <tr><td><b>{{ s.name }}</b></td>
       <td data-label="Accessible">{{ yesno(code in r.classical.accessible) }}</td><td data-label="Recommandée">{{ yesno(code in r.classical.recommended) }}</td>
-      <td class="status" data-label="Défaut">{{ r.default.specializations[code].status }}</td>
-      <td data-label="Score flou">{{ r.fuzzy.specializations[code].score|grade if r.fuzzy.specializations[code].score is not none else 'non calculable' }}</td>
+      <td data-label="Défaut"><span class="status">{{ r.default.specializations[code].status }}</span><span class="hint">{{ status_hint(r.default.specializations[code].status) }}</span></td>
+      <td data-label="Score flou">{{ r.fuzzy.specializations[code].score|grade if r.fuzzy.specializations[code].score is not none else 'non calculable' }}{% if r.fuzzy.specializations[code].score is not none %}<span class="hint">Adéquation {{ fuzzy_level(r.fuzzy.specializations[code].score) }}</span>{% endif %}</td>
       <td data-label="Lecture">{{ r.comparison[code]|accord }}</td></tr>
     {% endfor %}
   </tbody></table></div>
-  <a class="d-inline-block mt-3" href="{{ url_for('results', analysis_id=record.id) }}">Voir l'analyse détaillée</a>
+  <p class="text-muted mt-3 mb-0">Le score flou n'est pas une note d'examen : il mesure l'accord entre le profil et la spécialité.</p>
+  <a class="d-inline-block mt-2" href="{{ url_for('results', analysis_id=record.id) }}">Voir l'analyse détaillée</a>
 </div>
 <div class="row g-3 mb-3">
   <div class="col-lg-6"><div class="card h-100"><h2>Décisions binaires (1 = oui)</h2>{{ canvas(charts.binary) }}</div></div>
@@ -40,7 +41,7 @@
     <tr><th>Mécanisme</th><td data-label="Classique">Chaînage avant monotone</td><td data-label="Par défaut">Conclusion provisoire puis révision</td><td data-label="Floue">Mamdani et centroïde</td></tr>
     <tr><th>Exceptions</th><td data-label="Classique">À écrire dans chaque règle</td><td data-label="Par défaut">Natives, les conclusions sont rétractables</td><td data-label="Floue">Atténuation par règles pénalisantes</td></tr>
     <tr><th>Information manquante</th><td data-label="Classique">Non dérivable (monde clos)</td><td data-label="Par défaut">Le défaut reste applicable</td><td data-label="Floue">Score non calculable</td></tr>
-    <tr><th>Imprécision</th><td data-label="Classique">Non (13,99 ≠ 14)</td><td data-label="Par défaut">Non</td><td data-label="Floue">Oui, transitions graduelles</td></tr>
+    <tr><th>Imprécision</th><td data-label="Classique">Non (13,99 ≠ 14)<span class="hint">si le seuil est 14, 13,99 est refusé</span></td><td data-label="Par défaut">Non</td><td data-label="Floue">Oui, transitions graduelles</td></tr>
     <tr><th>Avantage</th><td data-label="Classique">Rigueur et traçabilité</td><td data-label="Par défaut">Raisonne avec des connaissances incomplètes</td><td data-label="Floue">Nuance et classement</td></tr>
     <tr><th>Limite</th><td data-label="Classique">Effet de seuil rigide</td><td data-label="Par défaut">Exceptions à prévoir une par une</td><td data-label="Floue">Choix subjectif des fonctions, moins lisible</td></tr>
   </tbody></table></div>

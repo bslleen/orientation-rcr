@@ -15,14 +15,14 @@
     <td data-label="Conclusion"><code>{{ kb.literals[r.then].split(' :')[0] }}</code></td><td data-label="Justification">{{ r.justification }}<br><code class="formula">{{ formulas[r.id] }}</code></td></tr>{% endfor %}
 </tbody></table></div></div></section>
 
-<section class="tab-pane" id="rd"><div class="card"><div class="table-responsive"><table class="table table-stack align-middle">
+<section class="tab-pane" id="rd"><div class="card"><p class="text-muted">« ¬anormal » se lit « pas anormal » : rien ne prouve que l'étudiant est un cas particulier.</p><div class="table-responsive"><table class="table table-stack align-middle">
   <thead><tr><th>Défaut</th><th>Prérequis</th><th>Conclusion provisoire</th><th>Exceptions possibles</th></tr></thead><tbody>
   {% for d in kb.default_rules %}<tr><td><span class="rule-id">{{ d.id }}</span> {{ d.text }}<br><code class="formula">{{ default_formulas[d.id] }}</code></td>
     <td data-label="Prérequis">{% for c in d.prerequisite %}<div>{{ condition_text(c) }}</div>{% endfor %}</td><td data-label="Conclusion">candidat(x, {{ specs[d.spec].short }})</td>
     <td data-label="Exceptions">{% for e in kb.exceptions if d.id in e.defeats %}{{ e.id }}{{ ', ' if not loop.last }}{% endfor %}</td></tr>{% endfor %}
 </tbody></table></div></div></section>
 
-<section class="tab-pane" id="re"><div class="card"><div class="table-responsive"><table class="table table-stack align-middle">
+<section class="tab-pane" id="re"><div class="card"><p class="text-muted">« anormal » veut dire cas particulier : la règle par défaut citée ne s'applique plus à cet étudiant.</p><div class="table-responsive"><table class="table table-stack align-middle">
   <thead><tr><th>Exception</th><th>Conditions (toutes requises)</th><th>Conclusion</th><th>Motif</th></tr></thead><tbody>
   {% for e in kb.exceptions %}<tr><td><span class="rule-id">{{ e.id }}</span> {{ e.name }}</td>
     <td data-label="Conditions">{% for c in e.conditions %}<div>{{ condition_text(c) }}</div>{% endfor %}</td>

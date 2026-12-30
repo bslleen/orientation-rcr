@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% from "macros.html" import canvas, badges, yesno %}
+{% extends "base.html" %}{% from "macros.html" import canvas, badges, yesno, status_hint %}
 {% block title %}Résultats · {{ student.full_name }}{% endblock %}
 {% block subtitle %}{{ student.id }} · analyse du {{ record.date.replace('T',' à ') }} · moyenne {{ student.average|grade }}{% endblock %}
 {% block actions %}{% if exists %}<a class="btn btn-light" href="{{ url_for('comparison', student=student.id) }}"><i class="bi bi-bar-chart-line"></i> Comparer</a>{% endif %}{% endblock %}
@@ -12,11 +12,26 @@
     <dl>
       <div><dt>Accessible</dt><dd>{{ yesno(c.accessible) }}</dd></div>
       <div><dt>Recommandée</dt><dd>{{ yesno(c.recommended) }}</dd></div>
-      <div><dt>Par défaut</dt><dd>{{ r.default.specializations[code].status }}</dd></div>
-      <div><dt>Score flou</dt><dd class="score">{{ f.score|grade if f.score is not none else 'non calculable' }}</dd></div>
+      <div><dt>Par défaut</dt><dd>{{ r.default.specializations[code].status }}</dd><dd class="hint">{{ status_hint(r.default.specializations[code].status) }}</dd></div>
+      <div><dt>Score flou</dt><dd class="score">{{ f.score|grade if f.score is not none else 'non calculable' }}</dd><dd class="hint">{{ 'Adéquation ' ~ plain[code].level if plain[code].level else 'une valeur utile n\'est pas connue' }}</dd></div>
     </dl>
   </div></div>
   {% endfor %}
+</div>
+
+<div class="card mb-3 guide"><h2>Comment lire ces résultats</h2>
+  <dl>
+    <div><dt>Logique classique</dt><dd>L'accès est-il prouvé par les notes ?</dd></div>
+    <div><dt>Par défaut</dt><dd>L'étudiant est-il normalement candidat, si rien ne dit le contraire ?</dd></div>
+    <div><dt>Logique floue</dt><dd>À quel point le profil convient-il ?</dd></div>
+  </dl>
+  <p>Le score flou n'est pas une note d'examen : il mesure l'adéquation, c'est-à-dire l'accord entre le profil et la spécialité.</p>
+  {% set ns = namespace(any=false) %}
+  {% for code in specs if plain[code].difference %}
+  {% if not ns.any %}<h3>Pourquoi les trois réponses diffèrent</h3>{% set ns.any = true %}{% endif %}
+  <p class="why"><span class="spec-badge" style="--c:{{ specs[code].color }}">{{ specs[code].short }}</span><span>{{ plain[code].difference|accord }}</span></p>
+  {% endfor %}
+  {% if not ns.any %}<p>Pour ce profil, les trois réponses ne se contredisent pas.</p>{% endif %}
 </div>
 
 <ul class="nav nav-pills mb-3" role="tablist">
@@ -69,6 +84,7 @@
 <section class="tab-pane {{ 'show active' if simulation }}" id="default">
   <div class="card mb-3"><h2>1. Faits initiaux</h2><div>{% for fact in r.default.initial_facts %}<code class="fact">{{ fact }}</code>{% endfor %}</div></div>
   <div class="card mb-3"><h2>2 à 6. Défauts, exceptions et révision</h2>
+    {% if r.default.provisional %}<p class="text-muted">« ¬anormal » se lit « pas anormal » : rien ne prouve que l'étudiant est un cas particulier.</p>{% endif %}
     {% for p in r.default.provisional %}
     <div class="trace {{ 'rejected' if p.status == 'rejetée' else 'kept' }}">
       <div><span class="rule-id">{{ p.default }}</span> <b>Défaut activé : {{ p.name }}</b></div>
@@ -88,7 +104,7 @@
     <div class="table-responsive"><table class="table table-stack"><thead><tr><th>Spécialité</th><th>Conclusion classique</th><th>Provisoire (défaut)</th><th>Après révision</th></tr></thead><tbody>
     {% for code, s in specs.items() %}{% set d = r.default.specializations[code] %}
     <tr><td>{{ s.name }}</td><td data-label="Classique">{{ 'Accessible' if code in r.classical.accessible else 'Non dérivable' }}</td>
-      <td data-label="Provisoire">{{ 'Candidat (' ~ (d.kept + d.rejected)|sort|join(', ') ~ ')' if d.provisional else '—' }}</td><td data-label="Après révision">{{ d.status }}</td></tr>
+      <td data-label="Provisoire">{{ 'Candidat (' ~ (d.kept + d.rejected)|sort|join(', ') ~ ')' if d.provisional else '—' }}</td><td data-label="Après révision">{{ d.status }}<span class="hint">{{ status_hint(d.status) }}</span></td></tr>
     {% endfor %}
     </tbody></table></div>
   </div>
@@ -116,16 +132,17 @@
 
 <!-- FLOU -->
 <section class="tab-pane" id="fuzzy">
-  <div class="card mb-3"><h2>Classement final</h2>
+  <div class="card mb-3"><h2>Classement selon la logique floue</h2>
     {% for item in r.fuzzy.ranking %}
     <div class="meter"><span>{{ item.rank }}. {{ specs[item.spec].name }}</span>
-      <div class="bar"><i style="width:{{ item.score * 5 }}%;background:{{ specs[item.spec].color }}"></i></div><b>{{ item.score|grade }}</b></div>
+      <div class="bar"><i style="width:{{ item.score * 5 }}%;background:{{ specs[item.spec].color }}"></i></div><b>{{ item.score|grade }}<span class="hint">{{ plain[item.spec].level }}</span></b></div>
     {% else %}<p class="mb-0">Aucun score calculable.</p>{% endfor %}
   </div>
   {% for code, s in specs.items() %}{% set f = r.fuzzy.specializations[code] %}
   <div class="card mb-3 verdict" style="--c:{{ s.color }}"><h2>{{ s.name }}</h2>
     {% if f.score is none %}<p class="mb-0">Score non calculable : {{ plural(f.unknown|length, 'valeur non renseignée', 'valeurs non renseignées') }} ({{ f.unknown|join(', ') }}).</p>
     {% else %}
+    <p>{{ plain[code].score|accord }}</p>
     <h3>1. Fuzzification</h3>
     <div class="table-responsive"><table class="table table-sm table-degrees"><thead><tr><th>Variable</th><th class="num">Valeur</th><th class="num">Faible</th><th class="num">Moyen</th><th class="num">Élevé</th></tr></thead><tbody>
       {% for m in f.memberships %}<tr><td>{{ m.label }}</td><td class="num">{{ m.value|grade }}</td>
@@ -138,7 +155,8 @@
     <div class="row g-3">
       <div class="col-lg-4"><h3>3. Agrégation (max)</h3><table class="table table-sm"><tbody>
         {% for label, strength in f.activations.items() %}<tr><td>{{ label }}</td><td class="num">{{ '%.3f'|format(strength) }}</td></tr>{% endfor %}</tbody></table>
-        <h3>4. Centroïde</h3><p>Σ x·μ(x) = {{ f.numerator|num }}<br>Σ μ(x) = {{ f.denominator|num }}<br><b>Score = {{ f.numerator|num }} / {{ f.denominator|num }} ≈ {{ f.score|grade }}</b></p></div>
+        <h3>4. Centroïde</h3><p>Σ x·μ(x) = {{ f.numerator|num }}<br>Σ μ(x) = {{ f.denominator|num }}<br><b>Score = {{ f.numerator|num }} / {{ f.denominator|num }} ≈ {{ f.score|grade }}</b><br>Adéquation {{ plain[code].level }}</p>
+        <p class="text-muted">Le centroïde est le point d'équilibre de la forme dessinée sur le graphique.</p></div>
       <div class="col-lg-8">{{ canvas(curve_charts[code], 250) }}</div>
     </div>
     {% endif %}

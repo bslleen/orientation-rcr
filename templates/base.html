@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  {% set v = '2' %}{# à augmenter quand un fichier de static/ change #}
+  {% set v = '3' %}{# à augmenter quand un fichier de static/ change #}
   {% set site = (request.headers.get('X-Forwarded-Proto', request.scheme).split(',')[0]) ~ '://' ~ request.host %}
   {% set description = "Compare la logique classique, les défauts et la logique floue pour orienter un étudiant vers l'IA, le Génie Logiciel ou la Cybersécurité." %}
   <title>{% block title %}Orientation{% endblock %} · Orientation Universitaire</title>

@@ -9,6 +9,7 @@ from app import create_app
 from logic.engine import run_analysis
 from logic.fuzzy_logic import membership
 from logic.storage import Storage, validate_student
+from plain import difference, explain, level, score_sentence
 from wording import accord
 
 DATA = Path(__file__).resolve().parents[1] / "data"
@@ -234,3 +235,42 @@ def test_no_optional_plural_on_pages(client):
     pages += [f"/results/{record['id']}" for record in client.store.analyses()]
     for url in pages:
         assert not re.search(r"\w\((s|e|es)\)", client.get(url).get_data(as_text=True)), url
+
+
+@pytest.mark.parametrize("score,word", [
+    (3.75, "très faible"), (6, "faible"), (10, "moyenne"), (11.62, "moyenne"), (13.28, "élevée"), (18.15, "très élevée"), (None, None)])
+def test_level_is_strongest_output_set(score, word):
+    assert level(score, KB) == word
+
+
+def plain(student_id):
+    student = STORE.get_student(student_id)
+    return explain(student, run_analysis(student, KB), KB)
+
+
+def test_plain_sentences_follow_the_analysis():
+    ai = plain("STU-007")["AI"]
+    assert "programmation, mais la candidature par défaut est retirée" in ai["difference"]
+    assert "baisse à cause de la programmation (6/20)" in ai["score"] and "mathématiques (18.5/20)" in ai["score"]
+    cyber = plain("STU-012")["CS"]
+    assert "moyenne académique (10.5/20, il faut au moins 11/20)" in cyber["difference"]
+    assert "très élevée" in cyber["difference"]
+    # Le même étudiant sans la faiblesse : la phrase change avec les faits.
+    student = {**STORE.get_student("STU-007"), "programming": 13}
+    changed = explain(student, run_analysis(student, KB), KB)["AI"]
+    assert changed["difference"] is None and "baisse" not in changed["score"]
+
+
+def test_difference_only_when_answers_differ():
+    for student in STORE.students():
+        results = run_analysis(student, KB)
+        before = repr(results)
+        for code in KB["specializations"]:
+            access = results["classical"]["specializations"][code]["accessible"]
+            candidate = results["default"]["specializations"][code]["candidate"]
+            sentence = difference(student, results, code, KB)
+            if access != candidate:
+                assert sentence
+            score = results["fuzzy"]["specializations"][code]["score"]
+            assert (score_sentence(student, results["fuzzy"]["specializations"][code], code, KB) is None) == (score is None)
+        assert repr(results) == before

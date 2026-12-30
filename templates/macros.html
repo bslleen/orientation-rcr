@@ -10,3 +10,12 @@
 {% macro yesno(flag, yes="Oui", no="Non") -%}
 <span class="pill {{ 'pill-yes' if flag else 'pill-no' }}"><i class="bi bi-{{ 'check-lg' if flag else 'x-lg' }}"></i> {{ yes if flag else no }}</span>
 {%- endmacro %}
+
+{# Sens du statut par défaut, en mots simples #}
+{% macro status_hint(status) -%}
+{%- if status == 'non déclenchée' -%}aucune règle par défaut ne s'applique
+{%- elif status == 'rejetée après révision' -%}supposée, puis retirée par une exception
+{%- elif status == 'maintenue après révision partielle' -%}une règle est retirée, une autre suffit
+{%- elif status == 'retenue (non contredite)' -%}supposée vraie, car rien ne dit le contraire
+{%- endif -%}
+{%- endmacro %}

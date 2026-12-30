@@ -9,6 +9,7 @@ from logic import classical_logic, default_reasoning, fuzzy_logic
 from logic.common import SYMBOLS, condition_text, grade, number
 from logic.engine import run_analysis
 from logic.storage import Storage, StorageError, validate_student
+from plain import explain, level
 from wording import accord, plural
 
 
@@ -37,7 +38,8 @@ def create_app(data_dir=None):
         session.setdefault("csrf", secrets.token_hex(16))
         kb = storage.knowledge_base()
         return {"kb": kb, "specs": kb["specializations"], "csrf_token": session["csrf"],
-                "condition_text": lambda c: condition_text(c, kb), "SYMBOLS": SYMBOLS}
+                "condition_text": lambda c: condition_text(c, kb), "SYMBOLS": SYMBOLS,
+                "fuzzy_level": lambda score: level(score, kb)}
 
     def student_or_404(student_id):
         return storage.get_student(student_id) or abort(404)
@@ -227,7 +229,7 @@ def create_app(data_dir=None):
                 simulation = {"label": kb["attributes"][variable]["label"], "value": fields[variable],
                               "old": record["student"][variable], "after": after}
         current = storage.get_student(record["student"]["id"])
-        return render_template("results.html", record=record, student=record["student"], r=data,
+        return render_template("results.html", plain=explain(record["student"], data, kb), record=record, student=record["student"], r=data,
                                margin_charts=margin_charts, curve_charts=curve_charts,
                                simulation=simulation, sim_var=variable, sim_value=raw,
                                stale=current != record["student"], exists=current is not None)
